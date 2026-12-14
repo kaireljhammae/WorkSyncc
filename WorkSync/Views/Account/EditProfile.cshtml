@@ -1,0 +1,104 @@
+﻿@model WorkSync.Models.ViewModels.MyAccountViewModel
+
+@{
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+}
+
+<div class="container-fluid p-0">
+
+    <div class="mb-4">
+        <div class="muted-text small mb-2">
+            EMPLOYEE WORKSPACE / ACCOUNT / EDIT PROFILE
+        </div>
+
+        <h2 class="fw-bold mb-2">
+            Edit <span class="pink-text">Profile</span>
+        </h2>
+
+        <p class="muted-text mb-0">
+            Update your personal information.
+        </p>
+    </div>
+
+    <div class="dashboard-card">
+
+        <form asp-controller="Account"
+              asp-action="EditProfile"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label asp-for="FullName" class="form-label">
+                        Full Name
+                    </label>
+                    <input asp-for="FullName" class="form-control" />
+                    <span asp-validation-for="FullName"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email Address</label>
+                    <input asp-for="Email"
+                           class="form-control"
+                           readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ContactNumber" class="form-label">
+                        Contact Number
+                    </label>
+                    <input asp-for="ContactNumber"
+                           class="form-control"
+                           placeholder="Enter contact number" />
+                    <span asp-validation-for="ContactNumber"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Department" class="form-label">
+                        Department
+                    </label>
+                    <input asp-for="Department"
+                           class="form-control"
+                           placeholder="Enter department" />
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Position" class="form-label">
+                        Position
+                    </label>
+                    <input asp-for="Position"
+                           class="form-control"
+                           placeholder="Enter position" />
+                </div>
+
+            </div>
+
+            <hr class="opacity-25 my-4" />
+
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                <a asp-controller="Account"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

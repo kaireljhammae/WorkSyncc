@@ -1,161 +1,492 @@
 ﻿@{
-    ViewData["Title"] = "Apply for Leave";
-    ViewData["ActivePage"] = "ApplyLeave";
     Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
 }
 
-<div class="mb-4">
-    <h1 class="fw-bold">Apply for Leave</h1>
-    <p class="muted-text">
-        Submit a leave application for your manager to review.
-    </p>
+<div class="container-fluid p-0">
+
+    <!-- PAGE HEADING -->
+    <section class="mb-4">
+        <div class="muted-text small mb-2">EMPLOYEE WORKSPACE / LEAVE</div>
+        <h1 class="fw-bold">Apply for <span class="pink-text">Leave</span></h1>
+        <p class="muted-text mb-0">
+            Submit a leave application for your manager to review.
+        </p>
+    </section>
+
+    <div class="row g-4">
+
+        <!-- LEAVE APPLICATION FORM -->
+        <div class="col-lg-8">
+            <div class="dashboard-card">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="stat-icon">
+                        <i class="bi bi-calendar-plus"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Leave Application</h5>
+                        <p class="muted-text small mb-0">
+                            Complete your leave request details.
+                        </p>
+                    </div>
+                </div>
+
+                <hr class="opacity-25 mb-4" />
+
+                <form id="leaveApplicationForm"
+                      method="post"
+                      asp-controller="Employee"
+                      asp-action="ApplyLeave">
+
+                    <!-- LEAVE TYPE -->
+                    <div class="mb-4">
+                        <label for="leaveType" class="form-label fw-semibold">
+                            Leave Type <span class="text-danger">*</span>
+                        </label>
+
+                        <select class="form-select" id="leaveType" name="LeaveType" required>
+                            <option value="">Select leave type</option>
+                            <option value="Vacation Leave">Vacation Leave</option>
+                            <option value="Sick Leave">Sick Leave</option>
+                            <option value="Emergency Leave">Emergency Leave</option>
+                            <option value="Personal Leave">Personal Leave</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                        <small class="muted-text">
+                            Choose the type of leave you want to request.
+                        </small>
+                    </div>
+
+                    <!-- START AND END DATES -->
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-6">
+                            <label for="startDate" class="form-label fw-semibold">
+                                Start Date <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="date"
+                                   class="form-control"
+                                   id="startDate"
+                                   name="StartDate"
+                                   required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="endDate" class="form-label fw-semibold">
+                                End Date <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="date"
+                                   class="form-control"
+                                   id="endDate"
+                                   name="EndDate"
+                                   required />
+                        </div>
+
+                    </div>
+
+                    <!-- LEAVE DURATION -->
+                    <div class="mb-4">
+                        <div class="duration-panel">
+
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-calendar-check pink-text"></i>
+
+                                <span class="fw-semibold">Leave Duration:</span>
+
+                                <span id="leaveDuration" class="pink-text">
+                                    Not selected
+                                </span>
+                            </div>
+
+                            <small class="muted-text">
+                                Duration is calculated using calendar days.
+                            </small>
+
+                        </div>
+                    </div>
+
+                    <!-- REASON -->
+                    <div class="mb-4">
+                        <label for="reason" class="form-label fw-semibold">
+                            Reason for Leave <span class="text-danger">*</span>
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="reason"
+                                  name="Reason"
+                                  rows="4"
+                                  minlength="10"
+                                  maxlength="500"
+                                  placeholder="Please explain why you are requesting leave..."
+                                  required></textarea>
+
+                        <div class="d-flex justify-content-between mt-1">
+                            <small class="muted-text">
+                                Provide a brief explanation (at least 10 characters).
+                            </small>
+
+                            <small class="muted-text">
+                                <span id="characterCount">0</span>/500
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- BUTTONS -->
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+
+                        <button type="reset" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Clear Form
+                        </button>
+
+                        <button type="submit" class="primary-action">
+                            <i class="bi bi-send"></i>
+                            Submit Request
+                        </button>
+
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- INFORMATION PANEL -->
+        <div class="col-lg-4">
+
+            <!-- APPLICATION GUIDELINES -->
+            <div class="dashboard-card mb-3">
+
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-info-circle pink-text me-2"></i>
+                    Application Guidelines
+                </h5>
+
+                <ul class="muted-text small ps-3 mb-0">
+                    <li class="mb-2">
+                        Select the appropriate leave type.
+                    </li>
+
+                    <li class="mb-2">
+                        Provide the correct start and end dates.
+                    </li>
+
+                    <li class="mb-2">
+                        Enter a clear reason for your leave request.
+                    </li>
+
+                    <li>
+                        Review your application before submitting.
+                    </li>
+                </ul>
+
+            </div>
+
+            <!-- REQUEST STATUS -->
+            <div class="dashboard-card">
+
+                <h6 class="fw-bold mb-2">
+                    <i class="bi bi-hourglass-split pink-text me-2"></i>
+                    Request Status
+                </h6>
+
+                <p class="muted-text small mb-0">
+                    After submission, you can monitor your leave application's
+                    approval status in My Requests.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
 </div>
 
-<div class="dashboard-card">
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <div class="stat-icon">
-            <i class="bi bi-calendar-plus"></i>
-        </div>
-        <div>
-            <h5 class="fw-bold mb-1">Leave Application</h5>
-            <p class="muted-text mb-0">
-                Complete your leave request details.
-            </p>
-        </div>
-    </div>
 
-    <hr class="opacity-25 mb-4" />
+<!-- SUBMIT CONFIRMATION MODAL -->
+<div class="modal fade" id="submitConfirmModal" tabindex="-1"
+     aria-labelledby="submitConfirmTitle" aria-hidden="true">
 
-    <form id="leaveApplicationForm">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content confirmation-modal">
 
-        <!-- Leave Type -->
-        <div class="mb-4">
-            <label for="leaveType" class="form-label fw-semibold">
-                Leave Type <span class="text-danger">*</span>
-            </label>
-
-            <select class="form-select" id="leaveType" required>
-                <option value="">Select leave type</option>
-                <option value="Vacation Leave">Vacation Leave</option>
-                <option value="Sick Leave">Sick Leave</option>
-                <option value="Emergency Leave">Emergency Leave</option>
-                <option value="Personal Leave">Personal Leave</option>
-                <option value="Other">Other</option>
-            </select>
-
-            <small class="muted-text">
-                Choose the type of leave you want to request.
-            </small>
-        </div>
-
-        <!-- Dates -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-6">
-                <label for="startDate" class="form-label fw-semibold">
-                    Start Date <span class="text-danger">*</span>
-                </label>
-
-                <input type="date"
-                       class="form-control"
-                       id="startDate"
-                       required />
-            </div>
-
-            <div class="col-md-6">
-                <label for="endDate" class="form-label fw-semibold">
-                    End Date <span class="text-danger">*</span>
-                </label>
-
-                <input type="date"
-                       class="form-control"
-                       id="endDate"
-                       required />
-            </div>
-        </div>
-
-        <!-- Duration -->
-        <div class="mb-4">
-            <div class="p-3 rounded-3"
-                 style="background: rgba(240, 165, 207, 0.09);">
+            <div class="modal-header">
                 <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-calendar-check"
-                       style="color: var(--pink);"></i>
-
-                    <span class="fw-semibold">Leave Duration:</span>
-
-                    <span id="leaveDuration"
-                          style="color: var(--pink);">
-                        Not selected
-                    </span>
+                    <i class="bi bi-send pink-text fs-5"></i>
+                    <h5 class="modal-title fw-bold" id="submitConfirmTitle">
+                        Confirm Leave Request
+                    </h5>
                 </div>
-                <small class="muted-text">
-                    Duration is calculated using calendar days.
-                </small>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
             </div>
-        </div>
 
-        <!-- Reason -->
-        <div class="mb-4">
-            <label for="reason" class="form-label fw-semibold">
-                Reason for Leave <span class="text-danger">*</span>
-            </label>
+            <div class="modal-body">
+                <p class="mb-2">
+                    Are you sure you want to submit your leave application?
+                </p>
 
-            <textarea class="form-control"
-                      id="reason"
-                      rows="5"
-                      minlength="10"
-                      maxlength="500"
-                      placeholder="Please explain why you are requesting leave..."
-                      required></textarea>
-
-            <div class="d-flex justify-content-between mt-1">
-                <small class="muted-text">
-                    Provide a brief explanation (at least 10 characters).
-                </small>
-
-                <small class="muted-text">
-                    <span id="characterCount">0</span>/500
-                </small>
-            </div>
-        </div>
-
-        <!-- Notice -->
-        <div class="alert alert-info d-flex gap-2 align-items-start">
-            <i class="bi bi-info-circle-fill mt-1"></i>
-            <div>
-                <strong>Before submitting</strong>
-                <p class="mb-0">
-                    Please review your information. Your application
-                    will be subject to manager approval.
+                <p class="muted-text small mb-0">
+                    Please review your information before continuing.
+                    Your application will be sent to your manager for approval.
                 </p>
             </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button type="button"
+                        id="confirmSubmitButton"
+                        class="confirmation-primary-btn">
+                    <i class="bi bi-check-lg me-1"></i>
+                    Yes, Submit
+                </button>
+            </div>
+
         </div>
-
-        <!-- Buttons -->
-        <div class="d-flex justify-content-end gap-2 mt-4">
-            <button type="reset" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>
-                Clear Form
-            </button>
-
-            <button type="submit" class="btn"
-                    style="background: var(--pink); color: #24152e; font-weight: 600;">
-                <i class="bi bi-send me-1"></i>
-                Submit Request
-            </button>
-        </div>
-
-    </form>
-
-    <!-- Temporary preview message -->
-    <div id="formMessage"
-         class="alert alert-warning mt-4 mb-0 d-none"
-         role="status">
-        <i class="bi bi-exclamation-circle me-2"></i>
-        Your form is valid! Actual submission will be enabled
-        when the database is connected.
     </div>
 </div>
+
+
+<!-- DISCARD CHANGES MODAL -->
+<div class="modal fade" id="discardConfirmModal" tabindex="-1"
+     aria-labelledby="discardConfirmTitle" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content confirmation-modal">
+
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-circle pink-text fs-5"></i>
+                    <h5 class="modal-title fw-bold" id="discardConfirmTitle">
+                        Discard Your Changes?
+                    </h5>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <p class="mb-2">
+                    You have an unfinished leave application.
+                </p>
+
+                <p class="muted-text small mb-0">
+                    Are you sure you want to leave this page?
+                    Your unsaved changes will be discarded.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Keep Editing
+                </button>
+
+                <button type="button"
+                        id="confirmDiscardButton"
+                        class="confirmation-danger-btn">
+                    <i class="bi bi-trash3 me-1"></i>
+                    Discard
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <style>
+
+        /* WHITE FORM INPUTS */
+
+        #leaveApplicationForm .form-control,
+        #leaveApplicationForm .form-select {
+            background-color: #ffffff;
+            color: #30243a;
+            border: 1px solid #ded3e5;
+            border-radius: 10px;
+            padding: 11px 13px;
+        }
+
+            #leaveApplicationForm .form-control:focus,
+            #leaveApplicationForm .form-select:focus {
+                background-color: #ffffff;
+                color: #30243a;
+                border-color: #f0a5cf;
+                box-shadow: 0 0 0 .2rem rgba(240,165,207,.2);
+            }
+
+            #leaveApplicationForm .form-control::placeholder {
+                color: #77717d;
+            }
+
+        #leaveApplicationForm .form-label {
+            margin-bottom: 8px;
+        }
+
+        /* DURATION PANEL */
+
+        .duration-panel {
+            background: rgba(240,165,207,.09);
+            border-radius: 12px;
+            padding: 17px 19px;
+        }
+
+        /* LIGHT MODE */
+
+        body.light-mode #leaveApplicationForm .form-control,
+        body.light-mode #leaveApplicationForm .form-select {
+            background-color: #ffffff;
+            color: #30243a;
+            border-color: #e5d7ec;
+        }
+
+        body.light-mode .duration-panel {
+            background: #f8edf5;
+        }
+
+        
+        /* =================================
+           APPLY LEAVE - CONFIRMATION MODALS
+        ================================= */
+
+        /* DARK MODE */
+
+        .confirmation-modal {
+            background-color: #2b1b3d !important;
+            color: #fff9ff !important;
+            border: 1px solid #704b82 !important;
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+            .confirmation-modal .modal-header,
+            .confirmation-modal .modal-body,
+            .confirmation-modal .modal-footer {
+                background-color: #2b1b3d !important;
+                color: #fff9ff !important;
+            }
+
+            .confirmation-modal .modal-title {
+                color: #f0a5cf !important;
+            }
+
+            .confirmation-modal .modal-body p {
+                color: #fff9ff;
+            }
+
+            .confirmation-modal .modal-body .muted-text {
+                color: #c8b6d2 !important;
+            }
+
+            .confirmation-modal .modal-header {
+                border-bottom: 1px solid #51365f;
+                padding: 20px 22px;
+            }
+
+            .confirmation-modal .modal-body {
+                padding: 22px;
+            }
+
+            .confirmation-modal .modal-footer {
+                border-top: 1px solid #51365f;
+                padding: 16px 22px;
+            }
+
+            .confirmation-modal .btn-close {
+                filter: invert(1);
+                opacity: 1;
+            }
+
+        /* PRIMARY BUTTON */
+
+        .confirmation-primary-btn {
+            background-color: #f0a5cf;
+            color: #24152e;
+            border: 1px solid #f0a5cf;
+            border-radius: 9px;
+            padding: 9px 17px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+            .confirmation-primary-btn:hover {
+                background-color: #ffd0e8;
+                border-color: #ffd0e8;
+                color: #24152e;
+            }
+
+        /* DANGER BUTTON */
+
+        .confirmation-danger-btn {
+            background-color: #c65b79;
+            color: #ffffff;
+            border: 1px solid #c65b79;
+            border-radius: 9px;
+            padding: 9px 17px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+            .confirmation-danger-btn:hover {
+                background-color: #df7592;
+                border-color: #df7592;
+                color: #ffffff;
+            }
+
+        /* LIGHT MODE */
+
+        body.light-mode .confirmation-modal,
+        body.light-mode .confirmation-modal .modal-header,
+        body.light-mode .confirmation-modal .modal-body,
+        body.light-mode .confirmation-modal .modal-footer {
+            background-color: #fffaff !important;
+            color: #30243a !important;
+        }
+
+            body.light-mode .confirmation-modal .modal-title {
+                color: #a64f83 !important;
+            }
+
+            body.light-mode .confirmation-modal .modal-body p {
+                color: #30243a !important;
+            }
+
+            body.light-mode .confirmation-modal .modal-body .muted-text {
+                color: #806f89 !important;
+            }
+
+            body.light-mode .confirmation-modal .modal-header {
+                border-bottom: 1px solid #eaddeb;
+            }
+
+            body.light-mode .confirmation-modal .modal-footer {
+                border-top: 1px solid #eaddeb;
+            }
+
+            body.light-mode .confirmation-modal .btn-close {
+                filter: none;
+            }
+
+    </style>
+}
 
 @section Scripts {
     <script src="~/js/applyleave.js" asp-append-version="true"></script>

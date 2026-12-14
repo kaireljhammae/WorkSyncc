@@ -62,9 +62,9 @@ namespace WorkSync.Services
         }
 
         public UserAccount? Login(
-            string email,
-            string password,
-            string role)
+    string email,
+    string password,
+    string role)
         {
             if (string.IsNullOrWhiteSpace(email))
                 return null;
@@ -86,6 +86,16 @@ namespace WorkSync.Services
             return result == PasswordVerificationResult.Failed
                 ? null
                 : account;
+        }
+
+        public UserAccount? GetByEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return null;
+
+            users.TryGetValue(email.Trim(), out var account);
+
+            return account;
         }
     }
 }

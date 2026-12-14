@@ -16,74 +16,118 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
+@using WorkSync.Services
+@using System.Security.Claims
+@inject UserStore UserStore
+
+@{
+    var displayName = User.Identity?.Name ?? "Employee";
+
+    var email = User.FindFirst(ClaimTypes.Email)?.Value ?? "";
+
+    var currentUser = UserStore.GetByEmail(email);
+
+    var profilePicture = currentUser?.ProfilePicture;
+
+    var initials = string.Concat(
+        displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(p => char.ToUpper(p[0]))
+    );
+
+    if (string.IsNullOrEmpty(initials))
+    {
+        initials = "E";
+    }
+}
+
 <body>
     <div class="employee-layout">
 
         <aside class="employee-sidebar">
 
-            <a asp-controller="Home"
-               asp-action="Index"
-               class="employee-brand">
+            <a asp-controller="Home" asp-action="Index" class="employee-brand">
                 <i class="bi bi-clock-history"></i>
                 Work<span>Sync</span>
             </a>
 
             <div class="sidebar-label">WORKSPACE</div>
 
-            <a asp-controller="Employee"
-               asp-action="Index"
+            <a asp-controller="Employee" asp-action="Index"
                class="sidebar-link @(ViewData["ActivePage"]?.ToString() == "Dashboard" ? "active" : "")">
-                <i class="bi bi-grid"></i>
-                Dashboard
+                <i class="bi bi-grid"></i> Dashboard
             </a>
 
-            <a asp-controller="Employee"
-               asp-action="ApplyLeave"
-               class="sidebar-link @(ViewData["ActivePage"]?.ToString() == "ApplyLeave" ? "active" : "")">
-                <i class="bi bi-calendar-plus"></i>
-                Apply for Leave
-            </a>
-
-            <a asp-controller="Employee"
-               asp-action="MyRequests"
+            <a asp-controller="Employee" asp-action="MyRequests"
                class="sidebar-link @(ViewData["ActivePage"]?.ToString() == "MyRequests" ? "active" : "")">
-                <i class="bi bi-file-earmark-text"></i>
-                My Requests
+                <i class="bi bi-file-earmark-text"></i> My Requests
             </a>
 
-            <a asp-controller="Employee"
-               asp-action="ApplyOvertime"
+            <a asp-controller="Employee" asp-action="ApplyLeave"
+               class="sidebar-link @(ViewData["ActivePage"]?.ToString() == "ApplyLeave" ? "active" : "")">
+                <i class="bi bi-calendar-plus"></i> Apply for Leave
+            </a>
+
+            <a asp-controller="Employee" asp-action="ApplyOvertime"
                class="sidebar-link @(ViewData["ActivePage"]?.ToString() == "ApplyOvertime" ? "active" : "")">
-                <i class="bi bi-clock-history"></i>
-                Overtime
+                <i class="bi bi-clock-history"></i> Apply for Overtime
             </a>
 
-            <a asp-controller="Employee"
-               asp-action="ApplyUndertime"
+            <a asp-controller="Employee" asp-action="ApplyUndertime"
                class="sidebar-link @(ViewData["ActivePage"]?.ToString() == "ApplyUndertime" ? "active" : "")">
-                <i class="bi bi-clock"></i>
-                Undertime
+                <i class="bi bi-clock"></i> Apply for Undertime
             </a>
 
             <div class="sidebar-label">ACCOUNT</div>
 
-            <a asp-controller="Home"
-               asp-action="Index"
-               class="sidebar-link">
-                <i class="bi bi-house"></i>
-                Go to Homepage
-            </a>
+            <div class="dropup account-card">
+                @if (!string.IsNullOrWhiteSpace(profilePicture))
+                {
+                    <img src="@profilePicture"
+                         alt="Profile Picture"
+                         class="account-avatar"
+                         style="object-fit: cover;" />
+                }
+                else
+                {
+                    <div class="account-avatar">@initials</div>
+                }
+
+                <div class="account-info">
+                    <div class="account-name">@displayName</div>
+                    <div class="account-role">Employee</div>
+                </div>
+
+                <button class="account-menu-btn"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Account menu">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+
+                <ul class="dropdown-menu account-dropdown">
+                    <li>
+                        <a class="dropdown-item" asp-controller="Account" asp-action="Index">
+                            <i class="bi bi-person"></i> My Account
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider" /></li>
+                    <li>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="bi bi-box-arrow-right"></i> Log out
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
 
         </aside>
 
         <main class="employee-main">
 
             <header class="employee-topbar">
-                <div>
-                    <div class="muted-text small">EMPLOYEE WORKSPACE</div>
-                    <strong>@ViewData["Title"]</strong>
-                </div>
-
                 <button type="button" class="theme-button" id="themeToggle">
                     <i class="bi bi-sun-fill" id="themeIcon"></i>
                     <span id="themeText">Light Mode</span>

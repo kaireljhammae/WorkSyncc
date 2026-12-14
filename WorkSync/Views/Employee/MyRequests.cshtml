@@ -1,15 +1,25 @@
-﻿@{
-    ViewData["Title"] = "My Requests";
-    ViewData["ActivePage"] = "MyRequests";
+﻿
+@model List<WorkSync.Models.EmployeeRequest>
+
+@{
     Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+
+    var requests = Model ?? new List<WorkSync.Models.EmployeeRequest>();
+
+    var totalRequests = requests.Count;
+    var pendingRequests = requests.Count(r =>
+        string.Equals(r.Status, "Pending", StringComparison.OrdinalIgnoreCase));
+    var approvedRequests = requests.Count(r =>
+        string.Equals(r.Status, "Approved", StringComparison.OrdinalIgnoreCase));
 }
 
 <div class="mb-4">
+    <div class="muted-text small mb-2">EMPLOYEE WORKSPACE / MY REQUESTS</div>
     <h1 class="fw-bold">My Requests</h1>
-    <p class="muted-text">Track and manage your leave applications.</p>
+    <p class="muted-text">Track and manage your leave, overtime, and undertime applications.</p>
 </div>
 
-<!-- Request Statistics -->
+<!-- REQUEST STATISTICS -->
 <div class="row g-3 mb-4">
 
     <div class="col-md-4">
@@ -17,7 +27,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <p class="muted-text mb-1">Total Requests</p>
-                    <h3 class="fw-bold mb-0">4</h3>
+                    <h3 class="fw-bold mb-0">@totalRequests</h3>
                 </div>
                 <div class="stat-icon">
                     <i class="bi bi-files"></i>
@@ -31,7 +41,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <p class="muted-text mb-1">Pending</p>
-                    <h3 class="fw-bold mb-0">1</h3>
+                    <h3 class="fw-bold mb-0">@pendingRequests</h3>
                 </div>
                 <div class="stat-icon">
                     <i class="bi bi-hourglass-split"></i>
@@ -45,7 +55,7 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <p class="muted-text mb-1">Approved</p>
-                    <h3 class="fw-bold mb-0">2</h3>
+                    <h3 class="fw-bold mb-0">@approvedRequests</h3>
                 </div>
                 <div class="stat-icon">
                     <i class="bi bi-check-circle"></i>
@@ -56,27 +66,57 @@
 
 </div>
 
-<!-- Requests Table -->
+<!-- REQUESTS TABLE -->
 <div class="dashboard-card">
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h5 class="fw-bold mb-1">Leave Applications</h5>
+            <h5 class="fw-bold mb-1">All Applications</h5>
             <p class="muted-text mb-0">
-                A record of your submitted leave requests.
+                A complete record of your submitted requests.
             </p>
         </div>
 
-        <a asp-controller="Employee"
-           asp-action="ApplyLeave"
-           class="btn"
-           style="background: var(--pink); color: #24152e; font-weight: 600;">
-            <i class="bi bi-plus-lg me-1"></i>
-            New Request
-        </a>
+        <div class="dropdown">
+            <button class="btn dropdown-toggle"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    style="background: var(--pink); color: #24152e; font-weight: 600;">
+                <i class="bi bi-plus-lg me-1"></i>
+                New Request
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item"
+                       asp-controller="Employee"
+                       asp-action="ApplyLeave">
+                        <i class="bi bi-calendar-heart me-2"></i>
+                        Apply for Leave
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item"
+                       asp-controller="Employee"
+                       asp-action="ApplyOvertime">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Apply for Overtime
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item"
+                       asp-controller="Employee"
+                       asp-action="ApplyUndertime">
+                        <i class="bi bi-clock me-2"></i>
+                        Apply for Undertime
+                    </a>
+                </li>
+            </ul>
+        </div>
     </div>
 
-    <!-- Filters -->
+    <!-- FILTERS -->
     <div class="row g-3 mb-4">
 
         <div class="col-md-6">
@@ -100,19 +140,19 @@
             <input type="text"
                    id="searchRequest"
                    class="form-control"
-                   placeholder="Search leave type..." />
+                   placeholder="Search leave, overtime, undertime..." />
         </div>
 
     </div>
 
-    <!-- Requests Table -->
+    <!-- REQUESTS TABLE -->
     <div class="table-responsive">
         <table class="table align-middle">
             <thead>
                 <tr>
-                    <th>Leave Type</th>
+                    <th>Request Type</th>
                     <th>Date Filed</th>
-                    <th>Leave Period</th>
+                    <th>Request Period</th>
                     <th>Duration</th>
                     <th>Status</th>
                     <th class="text-center">Action</th>
@@ -226,13 +266,22 @@
         <p class="muted-text mt-2 mb-0">No matching requests found.</p>
     </div>
 
-    <p class="muted-text small mb-0">
-        Showing sample requests for interface development.
-    </p>
+    @if (requests.Count == 0)
+    {
+        <p class="muted-text small mb-0">
+            You haven't submitted any requests yet.
+        </p>
+    }
+    else
+    {
+        <p class="muted-text small mb-0">
+            Showing @totalRequests submitted request(s).
+        </p>
+    }
 
 </div>
 
-<!-- Request Details Modal -->
+<!-- REQUEST DETAILS MODAL -->
 <div class="modal fade" id="requestDetailsModal" tabindex="-1"
      aria-labelledby="requestDetailsTitle" aria-hidden="true">
 
@@ -253,7 +302,7 @@
             <div class="modal-body">
 
                 <div class="mb-3">
-                    <small class="muted-text">Leave Type</small>
+                    <small class="muted-text">Request Type</small>
                     <p class="fw-semibold mb-0" id="detailType"></p>
                 </div>
 
@@ -263,7 +312,7 @@
                 </div>
 
                 <div class="mb-3">
-                    <small class="muted-text">Leave Period</small>
+                    <small class="muted-text">Request Period</small>
                     <p class="fw-semibold mb-0" id="detailPeriod"></p>
                 </div>
 

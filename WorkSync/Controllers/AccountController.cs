@@ -1,4 +1,5 @@
-﻿
+﻿using Microsoft.AspNetCore.Authorization;
+using WorkSync.Models.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -10,10 +11,190 @@ namespace WorkSync.Controllers
     public class AccountController : Controller
     {
         private readonly UserStore _userStore;
+        private readonly IWebHostEnvironment _environment;
 
-        public AccountController(UserStore userStore)
+        private WorkSync.Models.UserAccount? GetCurrentUser()
+        {
+            string? email = User.FindFirst(
+                System.Security.Claims.ClaimTypes.Email)?.Value;
+
+            if (string.IsNullOrWhiteSpace(email))
+                return null;
+
+            return _userStore.GetByEmail(email);
+        }
+
+        [Authorize]
+        [HttpGet]
+        public IActionResult Index()
+        {
+            var user = GetCurrentUser();
+
+            if (user == null)
+                return RedirectToAction("Login");
+
+            var model = new MyAccountViewModel
+            {
+                FullName = user.FullName,
+                Email = user.Email,
+                ContactNumber = user.ContactNumber,
+                Department = user.Department,
+                Position = user.Position,
+                Role = user.Role,
+                ProfilePicture = user.ProfilePicture
+            };
+
+            return View(model);
+        }
+
+        [Authorize]
+        [HttpGet]
+        public IActionResult EditProfile()
+        {
+            var user = GetCurrentUser();
+
+            if (user == null)
+                return RedirectToAction("Login");
+
+            var model = new MyAccountViewModel
+            {
+                FullName = user.FullName,
+                Email = user.Email,
+                ContactNumber = user.ContactNumber,
+                Department = user.Department,
+                Position = user.Position,
+                Role = user.Role,
+                ProfilePicture = user.ProfilePicture
+            };
+
+            return View(model);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProfile(MyAccountViewModel model)
+        {
+            var user = GetCurrentUser();
+
+            if (user == null)
+                return RedirectToAction("Login");
+
+            if (!ModelState.IsValid)
+            {
+                model.Email = user.Email;
+                model.Role = user.Role;
+                model.ProfilePicture = user.ProfilePicture;
+
+                return View(model);
+            }
+
+            // Update editable profile information.
+            user.FullName = model.FullName.Trim();
+            user.ContactNumber = model.ContactNumber?.Trim() ?? "";
+            user.Department = model.Department?.Trim() ?? "";
+            user.Position = model.Position?.Trim() ?? "";
+
+            // Refresh the login information.
+            var claims = new List<System.Security.Claims.Claim>
+    {
+        new(
+            System.Security.Claims.ClaimTypes.Name,
+            user.FullName
+        ),
+        new(
+            System.Security.Claims.ClaimTypes.Email,
+            user.Email
+        ),
+        new(
+            System.Security.Claims.ClaimTypes.Role,
+            user.Role
+        )
+    };
+
+            var identity = new System.Security.Claims.ClaimsIdentity(
+                claims,
+                Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme
+            );
+
+            var principal = new System.Security.Claims.ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(
+                Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme,
+                principal
+            );
+
+            TempData["SuccessMessage"] = "Your profile has been updated successfully!";
+
+            return RedirectToAction("Index");
+        }
+
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UploadProfilePicture(IFormFile profilePicture)
+        {
+            var user = GetCurrentUser();
+
+            if (user == null)
+                return RedirectToAction("Login");
+
+            if (profilePicture == null || profilePicture.Length == 0)
+            {
+                TempData["ErrorMessage"] = "Please select an image.";
+                return RedirectToAction("Index");
+            }
+
+            // Maximum file size: 5 MB
+            if (profilePicture.Length > 5 * 1024 * 1024)
+            {
+                TempData["ErrorMessage"] = "Image must not exceed 5 MB.";
+                return RedirectToAction("Index");
+            }
+
+            // Allow only common image formats.
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+
+            var extension = Path.GetExtension(profilePicture.FileName).ToLowerInvariant();
+
+            if (!allowedExtensions.Contains(extension))
+            {
+                TempData["ErrorMessage"] = "Only JPG, PNG, and WEBP images are allowed.";
+                return RedirectToAction("Index");
+            }
+
+            string uploadFolder = Path.Combine(
+                _environment.WebRootPath,
+                "uploads",
+                "profiles"
+            );
+
+            Directory.CreateDirectory(uploadFolder);
+
+            // Generate a unique filename instead of trusting the uploaded filename.
+            string fileName = $"{Guid.NewGuid()}{extension}";
+
+            string filePath = Path.Combine(uploadFolder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await profilePicture.CopyToAsync(stream);
+            }
+
+            // Save the new picture path to the account.
+            user.ProfilePicture = $"/uploads/profiles/{fileName}";
+
+            TempData["SuccessMessage"] = "Profile picture uploaded successfully!";
+
+            return RedirectToAction("Index");
+        }
+
+
+        public AccountController(UserStore userStore, IWebHostEnvironment environment)
         {
             _userStore = userStore;
+            _environment = environment;
         }
 
         [HttpGet]
