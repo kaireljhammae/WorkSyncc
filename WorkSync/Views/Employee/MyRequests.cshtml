@@ -161,98 +161,101 @@
 
             <tbody id="requestTable">
 
-                @foreach (var request in requests)
-                {
-                    var requestTitle = request.RequestType == "Leave"
-                        ? request.RequestName
-                        : $"{request.RequestType} - {request.RequestName}";
+                <tr data-status="pending">
+                    <td class="fw-semibold">Vacation Leave</td>
+                    <td>Dec 05, 2026</td>
+                    <td>Dec 15 - Dec 16</td>
+                    <td>2 days</td>
+                    <td>
+                        <span class="badge rounded-pill bg-warning text-dark">Pending</span>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-secondary view-request"
+                                type="button"
+                                data-bs-toggle="modal"
+                                data-bs-target="#requestDetailsModal"
+                                data-type="Vacation Leave"
+                                data-filed="Dec 05, 2026"
+                                data-period="Dec 15 - Dec 16"
+                                data-duration="2 days"
+                                data-status="Pending"
+                                data-reason="Family vacation.">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
 
-                    var period = "Not specified";
-                    var durationText = "Not specified";
+                <tr data-status="approved">
+                    <td class="fw-semibold">Sick Leave</td>
+                    <td>Nov 20, 2026</td>
+                    <td>Nov 22 - Nov 23</td>
+                    <td>2 days</td>
+                    <td>
+                        <span class="badge rounded-pill bg-success">Approved</span>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-secondary view-request"
+                                type="button"
+                                data-bs-toggle="modal"
+                                data-bs-target="#requestDetailsModal"
+                                data-type="Sick Leave"
+                                data-filed="Nov 20, 2026"
+                                data-period="Nov 22 - Nov 23"
+                                data-duration="2 days"
+                                data-status="Approved"
+                                data-reason="Not feeling well.">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
 
-                    if (request.RequestType == "Leave")
-                    {
-                        if (request.StartDate.HasValue && request.EndDate.HasValue)
-                        {
-                            period = request.StartDate.Value.Date == request.EndDate.Value.Date
-                                ? request.StartDate.Value.ToString("MMM dd, yyyy")
-                                : $"{request.StartDate.Value:MMM dd} - {request.EndDate.Value:MMM dd, yyyy}";
-                        }
+                <tr data-status="approved">
+                    <td class="fw-semibold">Vacation Leave</td>
+                    <td>Oct 10, 2026</td>
+                    <td>Oct 15 - Oct 16</td>
+                    <td>2 days</td>
+                    <td>
+                        <span class="badge rounded-pill bg-success">Approved</span>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-secondary view-request"
+                                type="button"
+                                data-bs-toggle="modal"
+                                data-bs-target="#requestDetailsModal"
+                                data-type="Vacation Leave"
+                                data-filed="Oct 10, 2026"
+                                data-period="Oct 15 - Oct 16"
+                                data-duration="2 days"
+                                data-status="Approved"
+                                data-reason="Personal vacation.">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
 
-                        if (request.DurationDays.HasValue)
-                        {
-                            durationText = $"{request.DurationDays.Value} day(s)";
-                        }
-                    }
-                    else
-                    {
-                        if (request.RequestDate.HasValue)
-                        {
-                            period = request.RequestDate.Value.ToString("MMM dd, yyyy");
-                        }
-
-                        if (request.StartTime.HasValue && request.EndTime.HasValue)
-                        {
-                            period += $" ({request.StartTime.Value:hh\\:mm} - {request.EndTime.Value:hh\\:mm})";
-                        }
-
-                        if (request.DurationMinutes.HasValue)
-                        {
-                            var hours = request.DurationMinutes.Value / 60;
-                            var minutes = request.DurationMinutes.Value % 60;
-
-                            durationText = hours > 0
-                                ? $"{hours} hr {minutes} min"
-                                : $"{minutes} min";
-                        }
-                    }
-
-                    var statusClass = request.Status.ToLowerInvariant() switch
-                    {
-                        "pending" => "bg-warning text-dark",
-                        "approved" => "bg-success",
-                        "rejected" => "bg-danger",
-                        _ => "bg-secondary"
-                    };
-
-                    <tr data-status="@request.Status.ToLowerInvariant()"
-                        data-search="@($"{request.RequestType} {request.RequestName}".ToLowerInvariant())">
-
-                        <td class="fw-semibold">
-                            @requestTitle
-                            <div class="small muted-text">
-                                @request.RequestType Request
-                            </div>
-                        </td>
-
-                        <td>@request.FiledDate.ToString("MMM dd, yyyy")</td>
-
-                        <td>@period</td>
-
-                        <td>@durationText</td>
-
-                        <td>
-                            <span class="badge rounded-pill @statusClass">
-                                @request.Status
-                            </span>
-                        </td>
-
-                        <td class="text-center">
-                            <button class="btn btn-sm btn-outline-secondary"
-                                    type="button"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#requestDetailsModal"
-                                    data-type="@requestTitle"
-                                    data-filed="@request.FiledDate.ToString("MMM dd, yyyy")"
-                                    data-period="@period"
-                                    data-duration="@durationText"
-                                    data-status="@request.Status"
-                                    data-reason="@request.Reason">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </td>
-                    </tr>
-                }
+                <tr data-status="rejected">
+                    <td class="fw-semibold">Emergency Leave</td>
+                    <td>Sep 02, 2026</td>
+                    <td>Sep 05 - Sep 05</td>
+                    <td>1 day</td>
+                    <td>
+                        <span class="badge rounded-pill bg-danger">Rejected</span>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-secondary view-request"
+                                type="button"
+                                data-bs-toggle="modal"
+                                data-bs-target="#requestDetailsModal"
+                                data-type="Emergency Leave"
+                                data-filed="Sep 02, 2026"
+                                data-period="Sep 05 - Sep 05"
+                                data-duration="1 day"
+                                data-status="Rejected"
+                                data-reason="Personal emergency.">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
 
             </tbody>
         </table>
@@ -346,9 +349,115 @@
     <link rel="stylesheet"
           href="~/css/myrequests.css"
           asp-append-version="true" />
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+const statusElement = document.getElementById("statusFilter");
+const searchElement = document.getElementById("searchRequest");
+const tableElement = document.getElementById("requestTable");
+const noRequestsElement = document.getElementById("noRequests");
+
+if (!(statusElement instanceof HTMLSelectElement)) return;
+if (!(searchElement instanceof HTMLInputElement)) return;
+if (!(tableElement instanceof HTMLTableSectionElement)) return;
+if (!(noRequestsElement instanceof HTMLElement)) return;
+
+const statusFilter = statusElement;
+const searchRequest = searchElement;
+const requestTable = tableElement;
+const noRequests = noRequestsElement;
+
+function filterRequests() {
+const selectedStatus = statusFilter.value.toLowerCase();
+const searchValue = searchRequest.value.toLowerCase();
+const rows = requestTable.querySelectorAll("tr");
+
+let visibleCount = 0;
+
+rows.forEach(function (row) {
+const rowStatus = (row.getAttribute("data-status") || "").toLowerCase();
+const rowText = (row.textContent || "").toLowerCase();
+
+const matchesStatus =
+selectedStatus === "all" || rowStatus === selectedStatus;
+
+const matchesSearch = rowText.includes(searchValue);
+const shouldShow = matchesStatus && matchesSearch;
+
+row.style.display = shouldShow ? "" : "none";
+
+if (shouldShow) {
+visibleCount++;
+}
+});
+
+noRequests.classList.toggle("d-none", visibleCount !== 0);
 }
 
-@section Scripts {
-    <script src="~/js/myrequests.js"
-            asp-append-version="true"></script>
+statusFilter.addEventListener("change", filterRequests);
+searchRequest.addEventListener("input", filterRequests);
+
+filterRequests();
+});
+
+
+            // Status Filter and Search
+            const statusFilter = document.getElementById("statusFilter");
+            const searchRequest = document.getElementById("searchRequest");
+            const requestTable = document.getElementById("requestTable");
+            const noRequests = document.getElementById("noRequests");
+
+            if (
+                !(statusFilter instanceof HTMLSelectElement) ||
+                !(searchRequest instanceof HTMLInputElement) ||
+                !(requestTable instanceof HTMLTableSectionElement) ||
+                !(noRequests instanceof HTMLElement)
+            ) {
+                return;
+            }
+
+            function filterRequests() {
+
+                const selectedStatus = statusFilter.value.toLowerCase();
+                const searchValue = searchRequest.value.toLowerCase();
+                const rows = requestTable.querySelectorAll("tr");
+
+                let visibleCount = 0;
+
+                rows.forEach(function (row) {
+
+                    const rowStatus = (
+                        row.getAttribute("data-status") || ""
+                    ).toLowerCase();
+
+                    const rowText = (
+                        row.textContent || ""
+                    ).toLowerCase();
+
+                    const matchesStatus =
+                        selectedStatus === "all" ||
+                        rowStatus === selectedStatus;
+
+                    const matchesSearch = rowText.includes(searchValue);
+                    const shouldShow = matchesStatus && matchesSearch;
+
+                    row.style.display = shouldShow ? "" : "none";
+
+                    if (shouldShow) {
+                        visibleCount++;
+                    }
+                });
+
+                noRequests.classList.toggle("d-none", visibleCount !== 0);
+            }
+
+            statusFilter.addEventListener("change", filterRequests);
+            searchRequest.addEventListener("input", filterRequests);
+
+            filterRequests();
+        });
+
+    }
 }

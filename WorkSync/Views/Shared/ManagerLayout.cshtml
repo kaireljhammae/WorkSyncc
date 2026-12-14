@@ -1,5 +1,4 @@
-﻿
-@{
+﻿@{
     var managerName = User.Identity?.Name ?? "System Manager";
 
     var nameParts = managerName.Split(
@@ -42,7 +41,9 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/employee.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/manager.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
     @await RenderSectionAsync("Styles", required: false)
 </head>
@@ -50,7 +51,9 @@
 <body>
     <div class="employee-layout">
 
+        <!-- SIDEBAR -->
         <aside class="employee-sidebar">
+
             <div class="employee-brand">
                 <div class="brand-icon">
                     <i class="bi bi-briefcase-fill"></i>
@@ -59,6 +62,7 @@
             </div>
 
             <div class="sidebar-section">
+
                 <span class="sidebar-label">MAIN MENU</span>
 
                 <a asp-controller="Manager"
@@ -76,6 +80,13 @@
                 </a>
 
                 <a asp-controller="Manager"
+                   asp-action="LeaveCredits"
+                   class="sidebar-link @(currentAction == "LeaveCredits" ? "active" : "")">
+                    <i class="bi bi-calendar2-check-fill"></i>
+                    <span>Leave Credits</span>
+                </a>
+
+                <a asp-controller="Manager"
                    asp-action="PendingRequests"
                    class="sidebar-link @(currentAction == "PendingRequests" || currentAction == "LeaveRequests" || currentAction == "OvertimeRequests" || currentAction == "UndertimeRequests" ? "active" : "")">
                     <i class="bi bi-inbox-fill"></i>
@@ -88,9 +99,11 @@
                     <i class="bi bi-clock-history"></i>
                     <span>Request History</span>
                 </a>
+
             </div>
 
             <div class="sidebar-bottom">
+
                 <span class="sidebar-label">ACCOUNT</span>
 
                 <button type="button"
@@ -99,38 +112,54 @@
                     <i class="bi bi-box-arrow-right"></i>
                     <span>Log Out</span>
                 </button>
+
             </div>
+
         </aside>
 
+        <!-- MAIN CONTENT -->
         <main class="employee-main">
 
+            <!-- TOPBAR -->
             <header class="manager-topbar">
+
                 <div class="manager-topbar-profile">
-                    <div class="manager-topbar-avatar">@initials</div>
+
+                    <div class="manager-topbar-avatar">
+                        @initials
+                    </div>
 
                     <div class="manager-topbar-details">
                         <h5>@managerName</h5>
                         <span>System Manager</span>
                     </div>
+
                 </div>
 
                 <button type="button"
                         class="theme-button"
                         id="themeToggle"
                         aria-label="Switch theme">
+
                     <i class="bi bi-sun-fill" id="themeIcon"></i>
                     <span id="themeText">Light Mode</span>
+
                 </button>
+
             </header>
 
+            <!-- IMPORTANT: PAGE CONTENT PLACEHOLDER -->
             <div class="manager-page-content">
                 @RenderBody()
             </div>
 
         </main>
+
     </div>
 
+    <!-- LOGOUT CONFIRMATION MODAL -->
     <div class="logout-modal" id="logoutModal">
+
         <div class="logout-modal-content">
 
             <button type="button"
@@ -144,9 +173,13 @@
             </div>
 
             <h4>Log Out?</h4>
-            <p>Are you sure you want to log out of your WorkSync account?</p>
+
+            <p>
+                Are you sure you want to log out of your WorkSync account?
+            </p>
 
             <div class="logout-modal-actions">
+
                 <button type="button"
                         class="logout-cancel"
                         onclick="closeLogoutModal()">
@@ -156,31 +189,48 @@
                 <form asp-controller="Account"
                       asp-action="Logout"
                       method="post">
+
                     @Html.AntiForgeryToken()
 
                     <button type="submit" class="logout-confirm">
                         Yes, Log Out
                     </button>
+
                 </form>
+
             </div>
+
         </div>
+
     </div>
 
+    <!-- JAVASCRIPT -->
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/manager.js" asp-append-version="true"></script>
 
     <script>
         function openLogoutModal() {
-            document.getElementById("logoutModal").classList.add("show");
+            const modal = document.getElementById("logoutModal");
+
+            if (!modal) return;
+
+            modal.classList.add("show");
         }
 
         function closeLogoutModal() {
-            document.getElementById("logoutModal").classList.remove("show");
+            const modal = document.getElementById("logoutModal");
+
+            if (!modal) return;
+
+            modal.classList.remove("show");
         }
 
         document.addEventListener("click", function (event) {
             const modal = document.getElementById("logoutModal");
+
+            if (!modal) return;
+
             if (event.target === modal) {
                 closeLogoutModal();
             }
@@ -193,6 +243,8 @@
         });
     </script>
 
+    <!-- PAGE-SPECIFIC JAVASCRIPT SECTION -->
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

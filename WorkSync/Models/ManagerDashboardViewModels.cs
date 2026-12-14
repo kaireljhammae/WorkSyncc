@@ -1,4 +1,7 @@
 ﻿
+using System;
+using System.Collections.Generic;
+
 namespace WorkSync.Models
 {
     public class EmployeeViewModel
@@ -17,6 +20,10 @@ namespace WorkSync.Models
         public string EmployeeName { get; set; } = "";
         public string Department { get; set; } = "";
         public string RequestType { get; set; } = "";
+
+        // Applies when RequestType is Leave.
+        public string LeaveType { get; set; } = "Vacation Leave";
+
         public DateTime DateSubmitted { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
@@ -33,6 +40,14 @@ namespace WorkSync.Models
         public int ApprovedLeaves { get; set; }
         public int OvertimeRequests { get; set; }
 
+        public decimal TotalVacationCredits { get; set; }
+        public decimal UsedVacationCredits { get; set; }
+        public decimal RemainingVacationCredits { get; set; }
+
+        public decimal TotalSickCredits { get; set; }
+        public decimal UsedSickCredits { get; set; }
+        public decimal RemainingSickCredits { get; set; }
+
         public List<RequestItem> RecentRequests { get; set; } = new();
     }
 
@@ -42,5 +57,21 @@ namespace WorkSync.Models
         public string FilterType { get; set; } = "All";
 
         public List<RequestItem> Requests { get; set; } = new();
+    }
+
+    public class LeaveCreditsPageViewModel
+    {
+        public int AllocationYear { get; set; }
+
+        public decimal TotalVacationCredits { get; set; }
+        public decimal UsedVacationCredits { get; set; }
+        public decimal RemainingVacationCredits { get; set; }
+
+        public decimal TotalSickCredits { get; set; }
+        public decimal UsedSickCredits { get; set; }
+        public decimal RemainingSickCredits { get; set; }
+
+        public List<LeaveCredit> LeaveCredits { get; set; } = new();
+        public List<EmployeeViewModel> Employees { get; set; } = new();
     }
 }
