@@ -130,11 +130,16 @@
                         <span class="badge rounded-pill bg-warning text-dark">Pending</span>
                     </td>
                     <td class="text-center">
-                        <button class="btn btn-sm btn-outline-secondary"
+                        <button class="btn btn-sm btn-outline-secondary view-request"
                                 type="button"
                                 data-bs-toggle="modal"
                                 data-bs-target="#requestDetailsModal"
-                                onclick="showRequestDetails('Vacation Leave', 'Dec 05, 2026', 'Dec 15 - Dec 16', '2 days', 'Pending', 'Family vacation.')">
+                                data-type="Vacation Leave"
+                                data-filed="Dec 05, 2026"
+                                data-period="Dec 15 - Dec 16"
+                                data-duration="2 days"
+                                data-status="Pending"
+                                data-reason="Family vacation.">
                             <i class="bi bi-eye"></i>
                         </button>
                     </td>
@@ -149,11 +154,16 @@
                         <span class="badge rounded-pill bg-success">Approved</span>
                     </td>
                     <td class="text-center">
-                        <button class="btn btn-sm btn-outline-secondary"
+                        <button class="btn btn-sm btn-outline-secondary view-request"
                                 type="button"
                                 data-bs-toggle="modal"
                                 data-bs-target="#requestDetailsModal"
-                                onclick="showRequestDetails('Sick Leave', 'Nov 20, 2026', 'Nov 22 - Nov 23', '2 days', 'Approved', 'Not feeling well.')">
+                                data-type="Sick Leave"
+                                data-filed="Nov 20, 2026"
+                                data-period="Nov 22 - Nov 23"
+                                data-duration="2 days"
+                                data-status="Approved"
+                                data-reason="Not feeling well.">
                             <i class="bi bi-eye"></i>
                         </button>
                     </td>
@@ -168,11 +178,16 @@
                         <span class="badge rounded-pill bg-success">Approved</span>
                     </td>
                     <td class="text-center">
-                        <button class="btn btn-sm btn-outline-secondary"
+                        <button class="btn btn-sm btn-outline-secondary view-request"
                                 type="button"
                                 data-bs-toggle="modal"
                                 data-bs-target="#requestDetailsModal"
-                                onclick="showRequestDetails('Vacation Leave', 'Oct 10, 2026', 'Oct 15 - Oct 16', '2 days', 'Approved', 'Personal vacation.')">
+                                data-type="Vacation Leave"
+                                data-filed="Oct 10, 2026"
+                                data-period="Oct 15 - Oct 16"
+                                data-duration="2 days"
+                                data-status="Approved"
+                                data-reason="Personal vacation.">
                             <i class="bi bi-eye"></i>
                         </button>
                     </td>
@@ -187,11 +202,16 @@
                         <span class="badge rounded-pill bg-danger">Rejected</span>
                     </td>
                     <td class="text-center">
-                        <button class="btn btn-sm btn-outline-secondary"
+                        <button class="btn btn-sm btn-outline-secondary view-request"
                                 type="button"
                                 data-bs-toggle="modal"
                                 data-bs-target="#requestDetailsModal"
-                                onclick="showRequestDetails('Emergency Leave', 'Sep 02, 2026', 'Sep 05 - Sep 05', '1 day', 'Rejected', 'Personal emergency.')">
+                                data-type="Emergency Leave"
+                                data-filed="Sep 02, 2026"
+                                data-period="Sep 05 - Sep 05"
+                                data-duration="1 day"
+                                data-status="Rejected"
+                                data-reason="Personal emergency.">
                             <i class="bi bi-eye"></i>
                         </button>
                     </td>
@@ -276,14 +296,119 @@
     </div>
 </div>
 
-
 @section Styles {
     <link rel="stylesheet"
           href="~/css/myrequests.css"
           asp-append-version="true" />
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+const statusElement = document.getElementById("statusFilter");
+const searchElement = document.getElementById("searchRequest");
+const tableElement = document.getElementById("requestTable");
+const noRequestsElement = document.getElementById("noRequests");
+
+if (!(statusElement instanceof HTMLSelectElement)) return;
+if (!(searchElement instanceof HTMLInputElement)) return;
+if (!(tableElement instanceof HTMLTableSectionElement)) return;
+if (!(noRequestsElement instanceof HTMLElement)) return;
+
+const statusFilter = statusElement;
+const searchRequest = searchElement;
+const requestTable = tableElement;
+const noRequests = noRequestsElement;
+
+function filterRequests() {
+const selectedStatus = statusFilter.value.toLowerCase();
+const searchValue = searchRequest.value.toLowerCase();
+const rows = requestTable.querySelectorAll("tr");
+
+let visibleCount = 0;
+
+rows.forEach(function (row) {
+const rowStatus = (row.getAttribute("data-status") || "").toLowerCase();
+const rowText = (row.textContent || "").toLowerCase();
+
+const matchesStatus =
+selectedStatus === "all" || rowStatus === selectedStatus;
+
+const matchesSearch = rowText.includes(searchValue);
+const shouldShow = matchesStatus && matchesSearch;
+
+row.style.display = shouldShow ? "" : "none";
+
+if (shouldShow) {
+visibleCount++;
+}
+});
+
+noRequests.classList.toggle("d-none", visibleCount !== 0);
 }
 
-@section Scripts {
-    <script src="~/js/myrequests.js"
-            asp-append-version="true"></script>
+statusFilter.addEventListener("change", filterRequests);
+searchRequest.addEventListener("input", filterRequests);
+
+filterRequests();
+});
+
+
+            // Status Filter and Search
+            const statusFilter = document.getElementById("statusFilter");
+            const searchRequest = document.getElementById("searchRequest");
+            const requestTable = document.getElementById("requestTable");
+            const noRequests = document.getElementById("noRequests");
+
+            if (
+                !(statusFilter instanceof HTMLSelectElement) ||
+                !(searchRequest instanceof HTMLInputElement) ||
+                !(requestTable instanceof HTMLTableSectionElement) ||
+                !(noRequests instanceof HTMLElement)
+            ) {
+                return;
+            }
+
+            function filterRequests() {
+
+                const selectedStatus = statusFilter.value.toLowerCase();
+                const searchValue = searchRequest.value.toLowerCase();
+                const rows = requestTable.querySelectorAll("tr");
+
+                let visibleCount = 0;
+
+                rows.forEach(function (row) {
+
+                    const rowStatus = (
+                        row.getAttribute("data-status") || ""
+                    ).toLowerCase();
+
+                    const rowText = (
+                        row.textContent || ""
+                    ).toLowerCase();
+
+                    const matchesStatus =
+                        selectedStatus === "all" ||
+                        rowStatus === selectedStatus;
+
+                    const matchesSearch = rowText.includes(searchValue);
+                    const shouldShow = matchesStatus && matchesSearch;
+
+                    row.style.display = shouldShow ? "" : "none";
+
+                    if (shouldShow) {
+                        visibleCount++;
+                    }
+                });
+
+                noRequests.classList.toggle("d-none", visibleCount !== 0);
+            }
+
+            statusFilter.addEventListener("change", filterRequests);
+            searchRequest.addEventListener("input", filterRequests);
+
+            filterRequests();
+        });
+
+    }
 }

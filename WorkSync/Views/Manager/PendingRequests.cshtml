@@ -1,5 +1,4 @@
-﻿
-@model WorkSync.Models.RequestsPageViewModel
+﻿@model WorkSync.Models.RequestsPageViewModel
 
 @{
     ViewData["Title"] = Model.PageTitle;
@@ -11,15 +10,10 @@
 
 <div class="manager-dashboard request-management-page">
 
-    <!-- PAGE HEADER -->
     <section class="manager-welcome-panel request-welcome-panel">
         <div class="manager-welcome-content">
-            <span class="manager-welcome-label">
-                REQUEST MANAGEMENT
-            </span>
-
+            <span class="manager-welcome-label">REQUEST MANAGEMENT</span>
             <h1>@Model.PageTitle</h1>
-
             <p>
                 Review employee submissions, check request details,
                 and make approval decisions.
@@ -31,15 +25,12 @@
         </div>
     </section>
 
-
-    <!-- SUCCESS MESSAGE -->
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="request-success-alert">
             <div class="request-success-icon">
                 <i class="bi bi-check-lg"></i>
             </div>
-
             <div>
                 <strong>Action completed successfully</strong>
                 <span>@TempData["SuccessMessage"]</span>
@@ -47,19 +38,12 @@
         </div>
     }
 
-
-    <!-- PENDING APPLICATIONS -->
     <section class="manager-panel pending-applications-panel">
 
-        <!-- PANEL HEADER -->
         <div class="pending-applications-header">
             <div class="pending-heading-content">
-                <span class="request-section-label">
-                    REVIEW CENTER
-                </span>
-
+                <span class="request-section-label">REVIEW CENTER</span>
                 <h4>Pending Applications</h4>
-
                 <p>
                     Review and manage employee requests awaiting your decision.
                 </p>
@@ -71,10 +55,7 @@
             </div>
         </div>
 
-
-        <!-- REQUEST FILTERS -->
         <div class="request-filter-container">
-
             <div class="request-filter-label">
                 <i class="bi bi-funnel"></i>
                 Filter requests
@@ -113,8 +94,6 @@
             </div>
         </div>
 
-
-        <!-- TABLE -->
         <div class="table-responsive request-table-responsive">
 
             <table class="table manager-table pending-request-table">
@@ -146,7 +125,6 @@
 
                             <tr>
 
-                                <!-- EMPLOYEE -->
                                 <td>
                                     <div class="request-employee-cell">
 
@@ -155,7 +133,7 @@
                                                 .Split(' ', StringSplitOptions.RemoveEmptyEntries)
                                                 .Take(2)
                                                 .Select(name => name.Substring(0, 1))
-                                            ).ToUpper()
+                                            ).ToUpperInvariant()
                                         </div>
 
                                         <div class="request-employee-details">
@@ -166,8 +144,6 @@
                                     </div>
                                 </td>
 
-
-                                <!-- REQUEST TYPE -->
                                 <td>
                                     <span class="request-type-badge @requestTypeClass">
 
@@ -192,8 +168,6 @@
                                     </span>
                                 </td>
 
-
-                                <!-- SUBMITTED DATE -->
                                 <td>
                                     <div class="request-date-cell">
                                         <i class="bi bi-calendar3"></i>
@@ -201,8 +175,6 @@
                                     </div>
                                 </td>
 
-
-                                <!-- REQUEST DATE -->
                                 <td>
                                     <div class="request-date-range">
                                         <i class="bi bi-calendar2-week"></i>
@@ -226,22 +198,21 @@
                                     </div>
                                 </td>
 
-
-                                <!-- REASON -->
                                 <td>
                                     <div class="request-reason">
                                         @request.Reason
                                     </div>
                                 </td>
 
-
-                                <!-- ACTION BUTTONS -->
                                 <td>
                                     <div class="request-actions">
 
                                         <form asp-controller="Manager"
                                               asp-action="Approve"
-                                              method="post">
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to approve this request?');">
+
+                                            @Html.AntiForgeryToken()
 
                                             <input type="hidden"
                                                    name="id"
@@ -251,16 +222,17 @@
                                                     class="request-approve"
                                                     title="Approve request"
                                                     aria-label="Approve request">
-
                                                 <i class="bi bi-check-lg"></i>
-
                                             </button>
-                                        </form>
 
+                                        </form>
 
                                         <form asp-controller="Manager"
                                               asp-action="Reject"
-                                              method="post">
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to reject this request?');">
+
+                                            @Html.AntiForgeryToken()
 
                                             <input type="hidden"
                                                    name="id"
@@ -270,10 +242,9 @@
                                                     class="request-reject"
                                                     title="Reject request"
                                                     aria-label="Reject request">
-
                                                 <i class="bi bi-x-lg"></i>
-
                                             </button>
+
                                         </form>
 
                                     </div>
@@ -286,7 +257,6 @@
                     {
                         <tr>
                             <td colspan="6" class="request-empty-state">
-
                                 <div>
                                     <div class="request-empty-icon">
                                         <i class="bi bi-inbox"></i>
@@ -298,7 +268,6 @@
                                         There are no requests under this category right now.
                                     </span>
                                 </div>
-
                             </td>
                         </tr>
                     }
@@ -309,8 +278,6 @@
 
         </div>
 
-
-        <!-- PANEL FOOTER -->
         <div class="pending-applications-footer">
 
             <span>
@@ -318,9 +285,7 @@
                 Showing @requestCount pending request(s)
             </span>
 
-            <span>
-                WorkSync Request Management
-            </span>
+            <span>WorkSync Request Management</span>
 
         </div>
 
